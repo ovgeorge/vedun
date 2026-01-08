@@ -102,16 +102,39 @@ This log is intentionally more detailed than the git commit messages. It explain
 - API error strings (kept consistent with Russian-only deployment): `league/api/views.py`
 - Choice labels migration (non-DB behavior, keeps migration state consistent): `league/migrations/0002_alter_market_status_alter_market_type_and_more.py`
 
+### Commit `b6d1243` — Add email OTP login and user profiles
+
+**What**
+- Added a custom user model with `email` as the login identifier and `display_name` as the primary UI name.
+- Implemented **email OTP login** (4 digits, TTL 30 minutes) suitable for an internal “admin-provisioned users” setup.
+- Added a **Profile** page so users can self-edit `display_name` and basic info.
+- Updated leaderboard and API “user display” fields to use `display_name` (so emails can stay out of the UI).
+
+**Why**
+- The org has no SSO, and admins provision access by maintaining a user list; OTP-by-email via SMTP is the lowest-friction setup.
+- Switching to a custom user model now avoids painful migrations later and enables a clean separation between “login identifier” (email) and “public UI name” (`display_name`).
+
+**Where**
+- Custom user + OTP storage: `accounts/models.py` (`User`, `EmailOTP`)
+- OTP issuance/verification + email sending: `accounts/services.py`
+- Login and profile views: `accounts/views.py`, `accounts/urls.py`
+- Login/profile templates: `templates/accounts/login.html`, `templates/accounts/profile.html`
+- Settings (custom user + email backend + OTP config): `vedun/settings.py`
+- Routing: `vedun/urls.py`
+- Display name usage in UI/API: `templates/base.html`, `league/templates/league/leaderboard.html`, `league/api/serializers.py`
+- Tests for OTP + updated league tests for custom user: `accounts/tests.py`, `league/tests.py`
+
 ## How to run locally
 
 1) Install deps: `uv sync`
 2) Migrate DB: `uv run python manage.py migrate`
-3) Create an admin user: `uv run python manage.py createsuperuser`
+3) Create an admin user: `uv run python manage.py createsuperuser` (asks for email + display name)
 4) Start server: `uv run python manage.py runserver`
 
 Then:
-- Visit `http://127.0.0.1:8000/` (login required)
-- Admin at `http://127.0.0.1:8000/admin/`
+- Visit `http://127.0.0.1:8000/login/`
+- In dev (`DEBUG=1`) OTP emails go to the console by default; set SMTP env vars in `vedun/settings.py` to send real mail.
+- Admin at `http://127.0.0.1:8000/admin/` (create users by email + display name)
 
 ## Notes / follow-ups (optional)
 
