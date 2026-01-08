@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль · Vedun{% endblock %}
+
+{% block content %}
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold">Профиль</h1>
+      <p class="mt-1 text-sm text-slate-600">Измените отображаемое имя и информацию о себе.</p>
+    </div>
+    <div class="text-sm text-slate-600">
+      Email: <span class="font-medium text-slate-900">{{ user.email }}</span>
+    </div>
+  </div>
+
+  <form method="post" class="mt-6 max-w-2xl space-y-4 rounded-xl border bg-white p-5 shadow-sm">
+    {% csrf_token %}
+
+    <div>
+      <label class="block text-sm font-medium">{{ form.display_name.label }}</label>
+      <input
+        type="text"
+        name="{{ form.display_name.name }}"
+        value="{{ form.display_name.value|default:'' }}"
+        class="mt-1 w-full rounded-md border px-3 py-2"
+        required
+      />
+      {% if form.display_name.errors %}
+        <div class="mt-1 text-sm text-red-700">{{ form.display_name.errors|striptags }}</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium">{{ form.bio.label }}</label>
+      <textarea
+        name="{{ form.bio.name }}"
+        rows="4"
+        class="mt-1 w-full rounded-md border px-3 py-2"
+        placeholder="Необязательно: команда, роль, предпочтения…"
+      >{{ form.bio.value|default:'' }}</textarea>
+      {% if form.bio.errors %}
+        <div class="mt-1 text-sm text-red-700">{{ form.bio.errors|striptags }}</div>
+      {% endif %}
+    </div>
+
+    <div class="flex justify-end">
+      <button type="submit" class="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800">
+        Сохранить
+      </button>
+    </div>
+  </form>
+{% endblock %}
+

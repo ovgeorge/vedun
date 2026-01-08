@@ -23,9 +23,9 @@ User = get_user_model()
 class ConsensusTests(TestCase):
     def test_consensus_symmetric_returns_prior(self):
         now = timezone.now()
-        creator = User.objects.create_user(username="creator")
-        user_a = User.objects.create_user(username="a")
-        user_b = User.objects.create_user(username="b")
+        creator = User.objects.create_user(email="creator@example.com", display_name="Creator")
+        user_a = User.objects.create_user(email="a@example.com", display_name="A")
+        user_b = User.objects.create_user(email="b@example.com", display_name="B")
 
         market = Market.objects.create(
             title="Symmetry",
@@ -63,8 +63,8 @@ class ConsensusTests(TestCase):
 
     def test_consensus_decays_toward_prior_when_stale(self):
         now = timezone.now()
-        creator = User.objects.create_user(username="creator")
-        user_a = User.objects.create_user(username="a")
+        creator = User.objects.create_user(email="creator@example.com", display_name="Creator")
+        user_a = User.objects.create_user(email="a@example.com", display_name="A")
 
         market = Market.objects.create(
             title="Decay",
@@ -104,9 +104,9 @@ class ConsensusTests(TestCase):
 class ScoringTests(TestCase):
     def test_freeze_snapshot_selection(self):
         now = timezone.now()
-        creator = User.objects.create_user(username="creator")
-        user_a = User.objects.create_user(username="a")
-        user_b = User.objects.create_user(username="b")
+        creator = User.objects.create_user(email="creator@example.com", display_name="Creator")
+        user_a = User.objects.create_user(email="a@example.com", display_name="A")
+        user_b = User.objects.create_user(email="b@example.com", display_name="B")
 
         market = Market.objects.create(
             title="Freeze",
@@ -145,7 +145,7 @@ class ScoringTests(TestCase):
 
     def test_log_score_clamps_probability(self):
         now = timezone.now()
-        creator = User.objects.create_user(username="creator")
+        creator = User.objects.create_user(email="creator@example.com", display_name="Creator")
         market = Market.objects.create(
             title="Clamp",
             description="",
@@ -165,8 +165,8 @@ class ScoringTests(TestCase):
 
     def test_record_forecast_validates_bounds(self):
         now = timezone.now()
-        creator = User.objects.create_user(username="creator")
-        user = User.objects.create_user(username="u")
+        creator = User.objects.create_user(email="creator@example.com", display_name="Creator")
+        user = User.objects.create_user(email="u@example.com", display_name="U")
         market = Market.objects.create(
             title="Bounds",
             description="",

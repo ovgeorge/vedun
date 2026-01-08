@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Вход · Vedun</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-900">
+    <main class="mx-auto flex min-h-screen max-w-md items-center px-4">
+      <div class="w-full rounded-xl border bg-white p-6 shadow-sm">
+        <h1 class="text-xl font-semibold">Вход</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Введите email. Мы отправим 4‑значный код. Затем введите код и нажмите «Войти».
+        </p>
+
+        {% if messages %}
+          <div class="mt-4 space-y-2">
+            {% for message in messages %}
+              <div
+                class="rounded-md border px-3 py-2 text-sm {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-800{% elif message.tags == 'success' %}border-green-200 bg-green-50 text-green-800{% else %}border-slate-200 bg-white text-slate-800{% endif %}"
+              >
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" class="mt-6 space-y-4">
+          {% csrf_token %}
+
+          <div>
+            <label class="block text-sm font-medium">Электронная почта</label>
+            <input
+              type="email"
+              name="email"
+              value="{{ form.email.value|default:'' }}"
+              class="mt-1 w-full rounded-md border px-3 py-2"
+              autocomplete="email"
+              required
+            />
+            {% if form.email.errors %}
+              <div class="mt-1 text-sm text-red-700">{{ form.email.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium">Код</label>
+            <input
+              type="text"
+              name="code"
+              value="{{ form.code.value|default:'' }}"
+              class="mt-1 w-full rounded-md border px-3 py-2"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="4"
+              placeholder="0000"
+            />
+            {% if form.code.errors %}
+              <div class="mt-1 text-sm text-red-700">{{ form.code.errors|striptags }}</div>
+            {% endif %}
+          </div>
+
+          <div class="flex gap-2">
+            <button
+              type="submit"
+              name="action"
+              value="send"
+              class="flex-1 rounded-md border bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50"
+            >
+              Отправить код
+            </button>
+            <button
+              type="submit"
+              name="action"
+              value="verify"
+              class="flex-1 rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            >
+              Войти
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-4 text-xs text-slate-500">
+          Если не получается войти, попросите администратора добавить ваш email в список пользователей.
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

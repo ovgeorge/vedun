@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -16,12 +16,13 @@
           <a href="{% url 'markets' %}" class="hover:underline">Вопросы</a>
           <a href="{% url 'leaderboard' %}" class="hover:underline">Таблица лидеров</a>
           <a href="{% url 'my_performance' %}" class="hover:underline">Мои результаты</a>
+          <a href="{% url 'profile' %}" class="hover:underline">Профиль</a>
           {% if user.is_staff %}
             <a href="/admin/" class="hover:underline">Админка</a>
           {% endif %}
         </nav>
         <div class="flex items-center gap-3 text-sm">
-          <span class="text-slate-600">{{ user.get_username }}</span>
+          <span class="text-slate-600">{{ user.display_name }}</span>
           <a
             href="{% url 'logout' %}"
             class="rounded-md border px-3 py-1 hover:bg-slate-50"

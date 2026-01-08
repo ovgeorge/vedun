@@ -128,7 +128,7 @@ class LeaderboardEntrySerializer(serializers.ModelSerializer):
         fields = ["rank", "user", "user_display", "markets_scored", "sum_log_score", "avg_log_score", "updated_at"]
 
     def get_user_display(self, obj: LeaderboardEntry) -> str:
-        return getattr(obj.user, "get_full_name", lambda: "")() or obj.user.get_username()
+        return obj.user.display_name
 
 
 class ScoreSerializer(serializers.ModelSerializer):

@@ -71,7 +71,7 @@ class SeasonAdmin(admin.ModelAdmin):
 class ScoreAdmin(admin.ModelAdmin):
     list_display = ["season", "market", "user", "raw_log_score", "scaled_points"]
     list_filter = ["season"]
-    search_fields = ["market__title", "user__username"]
+    search_fields = ["market__title", "user__email", "user__display_name"]
     autocomplete_fields = ["season", "market", "user"]
 
 
@@ -79,5 +79,5 @@ class ScoreAdmin(admin.ModelAdmin):
 class LeaderboardEntryAdmin(admin.ModelAdmin):
     list_display = ["season", "rank", "user", "avg_log_score", "markets_scored"]
     list_filter = ["season"]
-    search_fields = ["user__username"]
+    search_fields = ["user__email", "user__display_name"]
     autocomplete_fields = ["season", "user"]
