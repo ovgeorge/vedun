@@ -76,12 +76,12 @@ class MarketViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         if not is_moderator(self.request.user):
-            raise PermissionDenied("Only moderators can create markets.")
+            raise PermissionDenied("Только модераторы могут создавать вопросы.")
         serializer.save(created_by=self.request.user)
 
     def perform_update(self, serializer):
         if not is_moderator(self.request.user):
-            raise PermissionDenied("Only moderators can edit markets.")
+            raise PermissionDenied("Только модераторы могут редактировать вопросы.")
         serializer.save()
 
     @action(detail=True, methods=["post"])
@@ -90,7 +90,7 @@ class MarketViewSet(viewsets.ModelViewSet):
         try:
             p = float(request.data.get("p"))
         except (TypeError, ValueError):
-            return Response({"detail": "Invalid probability."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Некорректная вероятность."}, status=status.HTTP_400_BAD_REQUEST)
 
         rationale = request.data.get("rationale") or ""
         try:
@@ -134,7 +134,7 @@ class MarketViewSet(viewsets.ModelViewSet):
     def close(self, request, pk=None):
         market = self.get_object()
         close_market(market=market)
-        return Response({"detail": "Market closed."})
+        return Response({"detail": "Вопрос закрыт."})
 
     @action(detail=True, methods=["post"], permission_classes=[IsModerator])
     def resolve(self, request, pk=None):
@@ -145,7 +145,7 @@ class MarketViewSet(viewsets.ModelViewSet):
         elif outcome in {False, "false", "0", 0, "no"}:
             outcome_bool = False
         else:
-            return Response({"detail": "Outcome must be boolean."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Поле outcome должно быть логическим (true/false)."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             resolution = resolve_market(

@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}Leaderboard · Vedun{% endblock %}
+{% block title %}Таблица лидеров · Vedun{% endblock %}
 
 {% block content %}
   <div class="flex items-end justify-between gap-4">
     <div>
-      <h1 class="text-2xl font-semibold">Leaderboard</h1>
+      <h1 class="text-2xl font-semibold">Таблица лидеров</h1>
       <p class="mt-1 text-sm text-slate-600">
-        Ranked by average log score on resolved markets (using the freeze snapshot rule).
+        Рейтинг по среднему лог-скорингу на разрешённых вопросах (используется правило фиксации прогноза).
       </p>
     </div>
     <div class="text-sm text-slate-600">
-      Season: <span class="font-medium text-slate-900">{{ season.name }}</span>
-      · Min markets: {{ season.min_markets_to_rank }}
+      Сезон: <span class="font-medium text-slate-900">{{ season.name }}</span>
+      · Мин. вопросов: {{ season.min_markets_to_rank }}
     </div>
   </div>
 
@@ -20,10 +20,10 @@
     <table class="w-full text-left text-sm">
       <thead class="bg-slate-50 text-slate-600">
         <tr>
-          <th class="px-4 py-2">Rank</th>
-          <th class="px-4 py-2">Forecaster</th>
-          <th class="px-4 py-2">Avg log</th>
-          <th class="px-4 py-2">Markets</th>
+          <th class="px-4 py-2">Место</th>
+          <th class="px-4 py-2">Участник</th>
+          <th class="px-4 py-2">Ср. log</th>
+          <th class="px-4 py-2">Вопросов</th>
         </tr>
       </thead>
       <tbody>
@@ -36,7 +36,7 @@
           </tr>
         {% empty %}
           <tr class="border-t">
-            <td class="px-4 py-4 text-slate-600" colspan="4">No ranked entries yet.</td>
+            <td class="px-4 py-4 text-slate-600" colspan="4">Пока нет участников в рейтинге.</td>
           </tr>
         {% endfor %}
       </tbody>
@@ -45,9 +45,8 @@
 
   {% if my_entry and my_entry.rank is None %}
     <div class="mt-4 rounded-xl border bg-white p-4 text-sm text-slate-700 shadow-sm">
-      You have {{ my_entry.markets_scored }} scored markets this season; need {{ season.min_markets_to_rank }} to rank.
-      Current avg log score: <span class="font-semibold">{{ my_entry.avg_log_score|floatformat:3 }}</span>
+      У вас {{ my_entry.markets_scored }} засчитанных вопросов в этом сезоне; нужно {{ season.min_markets_to_rank }}, чтобы попасть в рейтинг.
+      Текущий средний log: <span class="font-semibold">{{ my_entry.avg_log_score|floatformat:3 }}</span>
     </div>
   {% endif %}
 {% endblock %}
-

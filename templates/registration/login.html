@@ -3,25 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Login · Vedun</title>
+    <title>Вход · Vedun</title>
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
   <body class="bg-slate-50 text-slate-900">
     <main class="mx-auto flex min-h-screen max-w-md items-center px-4">
       <div class="w-full rounded-xl border bg-white p-6 shadow-sm">
-        <h1 class="text-xl font-semibold">Sign in</h1>
-        <p class="mt-1 text-sm text-slate-600">Use your internal account.</p>
+        <h1 class="text-xl font-semibold">Вход</h1>
+        <p class="mt-1 text-sm text-slate-600">Используйте внутреннюю учётную запись.</p>
 
         {% if form.errors %}
           <div class="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            Invalid username/password.
+            Неверный логин или пароль.
           </div>
         {% endif %}
 
         <form method="post" class="mt-6 space-y-4">
           {% csrf_token %}
           <div>
-            <label class="block text-sm font-medium">Username</label>
+            <label class="block text-sm font-medium">Логин</label>
             <input
               type="text"
               name="username"
@@ -31,7 +31,7 @@
             />
           </div>
           <div>
-            <label class="block text-sm font-medium">Password</label>
+            <label class="block text-sm font-medium">Пароль</label>
             <input
               type="password"
               name="password"
@@ -43,11 +43,10 @@
             type="submit"
             class="w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
           >
-            Login
+            Войти
           </button>
         </form>
       </div>
     </main>
   </body>
 </html>
-

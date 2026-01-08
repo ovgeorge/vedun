@@ -9,27 +9,27 @@ from django.utils import timezone
 
 
 class MarketType(models.TextChoices):
-    BINARY = "BINARY", "Binary"
-    CATEGORICAL = "CATEGORICAL", "Categorical"
-    NUMERIC = "NUMERIC", "Numeric"
+    BINARY = "BINARY", "Бинарный"
+    CATEGORICAL = "CATEGORICAL", "Категориальный"
+    NUMERIC = "NUMERIC", "Числовой"
 
 
 class MarketStatus(models.TextChoices):
-    DRAFT = "DRAFT", "Draft"
-    OPEN = "OPEN", "Open"
-    CLOSED = "CLOSED", "Closed"
-    RESOLVED = "RESOLVED", "Resolved"
-    VOID = "VOID", "Void"
+    DRAFT = "DRAFT", "Черновик"
+    OPEN = "OPEN", "Открыт"
+    CLOSED = "CLOSED", "Закрыт"
+    RESOLVED = "RESOLVED", "Разрешён"
+    VOID = "VOID", "Аннулирован"
 
 
 class ResolutionStatus(models.TextChoices):
-    RESOLVED = "RESOLVED", "Resolved"
-    VOID = "VOID", "Void"
+    RESOLVED = "RESOLVED", "Разрешён"
+    VOID = "VOID", "Аннулирован"
 
 
 class SeasonStatus(models.TextChoices):
-    ACTIVE = "ACTIVE", "Active"
-    CLOSED = "CLOSED", "Closed"
+    ACTIVE = "ACTIVE", "Активный"
+    CLOSED = "CLOSED", "Закрыт"
 
 
 class Tag(models.Model):
@@ -97,6 +97,9 @@ class Market(models.Model):
         if now >= self.close_time:
             return MarketStatus.CLOSED
         return MarketStatus.OPEN
+
+    def effective_status_label(self, now=None) -> str:
+        return MarketStatus(self.effective_status(now=now)).label
 
     def is_open_for_forecasting(self, now=None) -> bool:
         now = now or timezone.now()

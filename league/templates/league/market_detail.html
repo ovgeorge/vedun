@@ -6,27 +6,27 @@
 {% block content %}
   <div class="flex items-start justify-between gap-4">
     <div>
-      <a href="{% url 'markets' %}" class="text-sm text-slate-600 hover:underline">← Markets</a>
+      <a href="{% url 'markets' %}" class="text-sm text-slate-600 hover:underline">← Вопросы</a>
       <h1 class="mt-2 text-2xl font-semibold">{{ market.title }}</h1>
       <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-        <span class="rounded-full bg-slate-100 px-2 py-0.5">{{ market.effective_status }}</span>
-        <span>Closes: {{ market.close_time|date:"Y-m-d H:i" }}</span>
-        <span>Freeze: {{ market.freeze_time|date:"Y-m-d H:i" }}</span>
+        <span class="rounded-full bg-slate-100 px-2 py-0.5">{{ market.effective_status_label }}</span>
+        <span>Закрытие: {{ market.close_time|date:"d.m.Y H:i" }}</span>
+        <span>Фиксация: {{ market.freeze_time|date:"d.m.Y H:i" }}</span>
       </div>
     </div>
     {% if resolution %}
       <div class="rounded-xl border bg-white px-4 py-3 text-sm shadow-sm">
-        <div class="text-slate-500">Resolved</div>
+        <div class="text-slate-500">Разрешено</div>
         <div class="mt-1 text-lg font-semibold">
           {% if resolution.status == "VOID" %}
-            VOID
+            АННУЛИРОВАНО
           {% elif resolution.outcome %}
-            YES
+            ДА
           {% else %}
-            NO
+            НЕТ
           {% endif %}
         </div>
-        <div class="mt-1 text-slate-500">{{ resolution.resolved_at|date:"Y-m-d H:i" }}</div>
+        <div class="mt-1 text-slate-500">{{ resolution.resolved_at|date:"d.m.Y H:i" }}</div>
       </div>
     {% endif %}
   </div>
@@ -37,19 +37,19 @@
 
   {% if is_moderator and not resolution %}
     <section class="mt-6 rounded-xl border bg-white p-5 shadow-sm">
-      <h2 class="text-lg font-semibold">Moderation</h2>
+      <h2 class="text-lg font-semibold">Модерация</h2>
       <div class="mt-3 flex flex-wrap items-center gap-3">
         <form method="post" action="{% url 'market_close' market.id %}">
           {% csrf_token %}
           <button type="submit" class="rounded-md border px-3 py-2 text-sm hover:bg-slate-50">
-            Close now
+            Закрыть сейчас
           </button>
         </form>
 
         <form method="post" action="{% url 'market_void' market.id %}">
           {% csrf_token %}
           <button type="submit" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 hover:bg-red-100">
-            Void market
+            Аннулировать вопрос
           </button>
         </form>
       </div>
@@ -57,23 +57,23 @@
       <form method="post" action="{% url 'market_resolve' market.id %}" class="mt-4 grid gap-3 md:grid-cols-2">
         {% csrf_token %}
         <div>
-          <label class="block text-sm font-medium">Outcome</label>
+          <label class="block text-sm font-medium">Исход</label>
           <select name="outcome" class="mt-1 w-full rounded-md border px-3 py-2 text-sm">
-            <option value="yes">YES</option>
-            <option value="no">NO</option>
+            <option value="yes">ДА</option>
+            <option value="no">НЕТ</option>
           </select>
         </div>
         <div>
-          <label class="block text-sm font-medium">Evidence URL (optional)</label>
+          <label class="block text-sm font-medium">Ссылка на источник (необязательно)</label>
           <input name="evidence_url" type="url" class="mt-1 w-full rounded-md border px-3 py-2 text-sm" />
         </div>
         <div class="md:col-span-2">
-          <label class="block text-sm font-medium">Notes (optional)</label>
+          <label class="block text-sm font-medium">Примечания (необязательно)</label>
           <textarea name="notes" rows="3" class="mt-1 w-full rounded-md border px-3 py-2 text-sm"></textarea>
         </div>
         <div class="md:col-span-2">
           <button type="submit" class="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800">
-            Resolve and score
+            Разрешить и посчитать
           </button>
         </div>
       </form>
@@ -82,7 +82,7 @@
 
   <div class="mt-8 grid gap-6 md:grid-cols-2">
     <section class="rounded-xl border bg-white p-5 shadow-sm">
-      <h2 class="text-lg font-semibold">Resolution criteria</h2>
+      <h2 class="text-lg font-semibold">Критерии разрешения</h2>
       <div class="mt-3 text-sm leading-relaxed text-slate-800">
         {{ resolution_source_html|safe }}
       </div>
@@ -92,7 +92,7 @@
           class="mt-3 inline-block text-sm text-slate-900 underline"
           target="_blank"
           rel="noreferrer"
-          >Evidence link</a
+          >Ссылка на источник</a
         >
       {% endif %}
       {% if resolution and resolution.notes %}
@@ -103,7 +103,7 @@
     </section>
 
     <section class="rounded-xl border bg-white p-5 shadow-sm">
-      <h2 class="text-lg font-semibold">Description</h2>
+      <h2 class="text-lg font-semibold">Описание</h2>
       <div class="mt-3 text-sm leading-relaxed text-slate-800">
         {{ description_html|safe }}
       </div>
@@ -112,9 +112,9 @@
 
   <section class="mt-8 rounded-xl border bg-white p-5 shadow-sm">
     <div class="flex items-center justify-between">
-      <h2 class="text-lg font-semibold">Consensus history</h2>
+      <h2 class="text-lg font-semibold">История консенсуса</h2>
       <div class="text-sm text-slate-500">
-        Snapshots are written on forecast submissions.
+        Снимки записываются при отправке прогнозов.
       </div>
     </div>
 
@@ -136,7 +136,7 @@
             labels,
             datasets: [
               {
-                label: "Consensus",
+                label: "Консенсус",
                 data: values.map((v) => Math.round(v * 1000) / 10),
                 borderColor: "#0f172a",
                 backgroundColor: "rgba(15, 23, 42, 0.1)",
@@ -155,7 +155,7 @@
         });
       </script>
     {% else %}
-      <div class="mt-3 text-sm text-slate-600">No snapshots yet.</div>
+      <div class="mt-3 text-sm text-slate-600">Пока нет снимков.</div>
     {% endif %}
   </section>
 {% endblock %}

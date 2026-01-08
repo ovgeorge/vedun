@@ -146,7 +146,7 @@ def market_forecast(request: HttpRequest, market_id) -> HttpResponse:
         except DomainError as exc:
             forecast_error = str(exc)
     else:
-        forecast_error = "Please enter a valid probability."
+        forecast_error = "Введите корректную вероятность."
 
     market = _visible_market_or_404(request, market_id=market_id)
     latest_list = list(market.forecast_latests.all())
@@ -175,7 +175,7 @@ def market_forecast(request: HttpRequest, market_id) -> HttpResponse:
     if forecast_error:
         messages.error(request, forecast_error)
     else:
-        messages.success(request, "Forecast submitted.")
+        messages.success(request, "Прогноз отправлен.")
     return redirect("market_detail", market_id=market.id)
 
 
@@ -186,7 +186,7 @@ def market_close(request: HttpRequest, market_id) -> HttpResponse:
     market = _visible_market_or_404(request, market_id=market_id)
     if request.method == "POST":
         close_market(market=market)
-        messages.success(request, "Market closed.")
+        messages.success(request, "Вопрос закрыт.")
     return redirect("market_detail", market_id=market.id)
 
 
@@ -201,7 +201,7 @@ def market_resolve(request: HttpRequest, market_id) -> HttpResponse:
 
     form = ResolveForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Invalid resolution form.")
+        messages.error(request, "Некорректная форма разрешения.")
         return redirect("market_detail", market_id=market.id)
 
     outcome = form.cleaned_data["outcome"] == "yes"
@@ -217,7 +217,7 @@ def market_resolve(request: HttpRequest, market_id) -> HttpResponse:
         messages.error(request, str(exc))
         return redirect("market_detail", market_id=market.id)
 
-    messages.success(request, "Market resolved and leaderboard updated.")
+    messages.success(request, "Вопрос разрешён; таблица лидеров обновлена.")
     return redirect("market_detail", market_id=market.id)
 
 
@@ -230,7 +230,7 @@ def market_void(request: HttpRequest, market_id) -> HttpResponse:
     if request.method == "POST":
         try:
             void_market(market=market, voided_by=request.user)
-            messages.success(request, "Market voided.")
+            messages.success(request, "Вопрос аннулирован.")
         except DomainError as exc:
             messages.error(request, str(exc))
     return redirect("market_detail", market_id=market.id)

@@ -131,10 +131,12 @@ def record_forecast(
     now = now or timezone.now()
 
     if not market.is_open_for_forecasting(now=now):
-        raise DomainError("Market is not open for forecasting.")
+        raise DomainError("Вопрос сейчас не открыт для прогнозов.")
 
     if not (market.p_min <= p <= market.p_max):
-        raise DomainError(f"Probability must be between {market.p_min:.2f} and {market.p_max:.2f}.")
+        raise DomainError(
+            f"Вероятность должна быть между {market.p_min:.2f} и {market.p_max:.2f}."
+        )
 
     with transaction.atomic():
         revision = ForecastRevision.objects.create(market=market, user=user, p=float(p), rationale=rationale)
@@ -282,10 +284,10 @@ def resolve_market(
     except MarketResolution.DoesNotExist:
         pass
     else:
-        raise DomainError("Market already has a resolution.")
+        raise DomainError("Вопрос уже был разрешён или аннулирован.")
 
     if market.status != MarketStatus.CLOSED and now < market.close_time:
-        raise DomainError("Market must be closed before resolving.")
+        raise DomainError("Чтобы разрешить вопрос, его нужно сначала закрыть.")
 
     season = get_or_create_active_season(now=now)
 
@@ -323,7 +325,7 @@ def void_market(
     except MarketResolution.DoesNotExist:
         pass
     else:
-        raise DomainError("Market already has a resolution.")
+        raise DomainError("Вопрос уже был разрешён или аннулирован.")
 
     with transaction.atomic():
         market.status = MarketStatus.VOID

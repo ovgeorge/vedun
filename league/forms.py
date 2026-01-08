@@ -7,7 +7,7 @@ class ForecastForm(forms.Form):
     p_pct = forms.IntegerField(min_value=1, max_value=99)
     rationale = forms.CharField(
         required=False,
-        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Optional: your reasoning"}),
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Необязательно: ваше обоснование"}),
     )
 
     def __init__(self, *args, market: Market, **kwargs):
@@ -18,7 +18,6 @@ class ForecastForm(forms.Form):
 
 
 class ResolveForm(forms.Form):
-    outcome = forms.ChoiceField(choices=(("yes", "Yes"), ("no", "No")))
+    outcome = forms.ChoiceField(choices=(("yes", "Да"), ("no", "Нет")))
     evidence_url = forms.URLField(required=False)
     notes = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 3}))
-

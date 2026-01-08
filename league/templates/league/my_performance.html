@@ -1,21 +1,23 @@
 {% extends "base.html" %}
 {% load league_extras %}
 
-{% block title %}My performance · Vedun{% endblock %}
+{% block title %}Мои результаты · Vedun{% endblock %}
 
 {% block content %}
-  <h1 class="text-2xl font-semibold">My performance</h1>
-  <p class="mt-1 text-sm text-slate-600">Scores are computed on resolution using your last forecast before freeze.</p>
+  <h1 class="text-2xl font-semibold">Мои результаты</h1>
+  <p class="mt-1 text-sm text-slate-600">
+    Очки считаются при разрешении вопроса по вашему последнему прогнозу до момента фиксации.
+  </p>
 
   <div class="mt-6 overflow-hidden rounded-xl border bg-white shadow-sm">
     <table class="w-full text-left text-sm">
       <thead class="bg-slate-50 text-slate-600">
         <tr>
-          <th class="px-4 py-2">Market</th>
-          <th class="px-4 py-2">Outcome</th>
-          <th class="px-4 py-2">p (freeze)</th>
-          <th class="px-4 py-2">Raw log</th>
-          <th class="px-4 py-2">Points</th>
+          <th class="px-4 py-2">Вопрос</th>
+          <th class="px-4 py-2">Исход</th>
+          <th class="px-4 py-2">p (фиксация)</th>
+          <th class="px-4 py-2">log</th>
+          <th class="px-4 py-2">Очки</th>
         </tr>
       </thead>
       <tbody>
@@ -23,10 +25,10 @@
           <tr class="border-t">
             <td class="px-4 py-2">
               <a class="underline" href="{% url 'market_detail' score.market_id %}">{{ score.market.title }}</a>
-              <div class="text-xs text-slate-500">Season {{ score.season.name }}</div>
+              <div class="text-xs text-slate-500">Сезон {{ score.season.name }}</div>
             </td>
             <td class="px-4 py-2">
-              {% if score.outcome %}YES{% else %}NO{% endif %}
+              {% if score.outcome %}ДА{% else %}НЕТ{% endif %}
             </td>
             <td class="px-4 py-2">{{ score.p_snapshot|pct:0 }}</td>
             <td class="px-4 py-2">{{ score.raw_log_score|floatformat:4 }}</td>
@@ -34,11 +36,10 @@
           </tr>
         {% empty %}
           <tr class="border-t">
-            <td class="px-4 py-4 text-slate-600" colspan="5">No scored markets yet.</td>
+            <td class="px-4 py-4 text-slate-600" colspan="5">Пока нет засчитанных вопросов.</td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 {% endblock %}
-
