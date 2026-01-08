@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load league_extras %}
+
+{% block title %}Markets · Vedun{% endblock %}
+
+{% block content %}
+  <div class="flex items-end justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Markets</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Consensus uses recency decay (half-life per market) and drifts toward the prior when stale.
+      </p>
+    </div>
+    <div class="text-sm text-slate-600">Now: {{ now|date:"Y-m-d H:i" }}</div>
+  </div>
+
+  <div class="mt-6 flex gap-2 text-sm">
+    <a
+      href="?tab=open"
+      class="rounded-md border px-3 py-1 {% if tab == 'open' %}bg-slate-900 text-white{% else %}bg-white hover:bg-slate-50{% endif %}"
+      >Open</a
+    >
+    <a
+      href="?tab=closed"
+      class="rounded-md border px-3 py-1 {% if tab == 'closed' %}bg-slate-900 text-white{% else %}bg-white hover:bg-slate-50{% endif %}"
+      >Closed</a
+    >
+    <a
+      href="?tab=resolved"
+      class="rounded-md border px-3 py-1 {% if tab == 'resolved' %}bg-slate-900 text-white{% else %}bg-white hover:bg-slate-50{% endif %}"
+      >Resolved</a
+    >
+  </div>
+
+  <div class="mt-6 grid gap-4 md:grid-cols-2">
+    {% for row in rows %}
+      <a
+        href="{% url 'market_detail' row.market.id %}"
+        class="block rounded-xl border bg-white p-4 shadow-sm hover:border-slate-300"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-sm text-slate-500">{{ row.market.effective_status }}</div>
+            <div class="mt-1 text-lg font-semibold">{{ row.market.title }}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-4xl font-semibold">{{ row.consensus.p_consensus|pct:0 }}</div>
+            {% if row.consensus.neff < 5 %}
+              <div class="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                Low confidence
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mt-3 grid grid-cols-2 gap-3 text-sm text-slate-700">
+          <div>
+            <div class="text-slate-500">Closes</div>
+            <div class="font-medium">{{ row.market.close_time|date:"Y-m-d H:i" }}</div>
+          </div>
+          <div>
+            <div class="text-slate-500">Freshness</div>
+            <div class="font-medium">
+              Neff {{ row.consensus.neff|floatformat:1 }} ·
+              {% if row.consensus.last_activity_at %}
+                {{ row.consensus.last_activity_at|timesince }} ago
+              {% else %}
+                no forecasts yet
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {% if row.my_latest %}
+          <div class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+            You: <span class="font-semibold">{{ row.my_latest.p|pct:0 }}</span>
+            <span class="text-slate-500">({{ row.my_latest.updated_at|timesince }} ago)</span>
+          </div>
+        {% endif %}
+      </a>
+    {% empty %}
+      <div class="rounded-xl border bg-white p-6 text-slate-600">No markets in this tab.</div>
+    {% endfor %}
+  </div>
+{% endblock %}
+

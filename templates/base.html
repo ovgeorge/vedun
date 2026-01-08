@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{% block title %}Vedun Forecasting League{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-900">
+    <header class="border-b bg-white">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+        <a href="{% url 'markets' %}" class="text-lg font-semibold">Vedun</a>
+        <nav class="flex items-center gap-4 text-sm">
+          <a href="{% url 'markets' %}" class="hover:underline">Markets</a>
+          <a href="{% url 'leaderboard' %}" class="hover:underline">Leaderboard</a>
+          <a href="{% url 'my_performance' %}" class="hover:underline">My performance</a>
+          {% if user.is_staff %}
+            <a href="/admin/" class="hover:underline">Admin</a>
+          {% endif %}
+        </nav>
+        <div class="flex items-center gap-3 text-sm">
+          <span class="text-slate-600">{{ user.get_username }}</span>
+          <a
+            href="{% url 'logout' %}"
+            class="rounded-md border px-3 py-1 hover:bg-slate-50"
+            >Logout</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-4 py-6">
+      {% if messages %}
+        <div class="mb-4 space-y-2">
+          {% for message in messages %}
+            <div
+              class="rounded-md border px-3 py-2 text-sm {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-800{% elif message.tags == 'success' %}border-green-200 bg-green-50 text-green-800{% else %}border-slate-200 bg-white text-slate-800{% endif %}"
+            >
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
+

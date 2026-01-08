@@ -1,0 +1,128 @@
+{% load league_extras %}
+
+<div id="market-dynamic" class="grid gap-4 md:grid-cols-2">
+  <section class="rounded-xl border bg-white p-5 shadow-sm">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-semibold">Consensus</h2>
+        <div class="mt-1 text-sm text-slate-600">
+          Staleness decay half-life: {{ market.half_life_days|floatformat:0 }}d · prior: {{ market.prior_p|pct:0 }}
+        </div>
+      </div>
+      {% if consensus.neff < 5 %}
+        <div class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Low confidence</div>
+      {% endif %}
+    </div>
+
+    <div class="mt-4 flex items-end justify-between">
+      <div class="text-5xl font-semibold">{{ consensus.p_consensus|pct:0 }}</div>
+      <div class="text-right text-sm text-slate-600">
+        <div>Neff: <span class="font-semibold text-slate-900">{{ consensus.neff|floatformat:1 }}</span></div>
+        <div>Fresh mass: <span class="font-semibold text-slate-900">{{ consensus.sum_weight|floatformat:2 }}</span></div>
+      </div>
+    </div>
+
+    <div class="mt-4 grid grid-cols-2 gap-3 text-sm text-slate-700">
+      <div>
+        <div class="text-slate-500">Last activity</div>
+        <div class="font-medium">
+          {% if consensus.last_activity_at %}
+            {{ consensus.last_activity_at|timesince }} ago
+          {% else %}
+            —
+          {% endif %}
+        </div>
+      </div>
+      <div>
+        <div class="text-slate-500">Median age</div>
+        <div class="font-medium">
+          {% if consensus.median_age_days is not None %}
+            {{ consensus.median_age_days|floatformat:1 }}d
+          {% else %}
+            —
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-xl border bg-white p-5 shadow-sm">
+    <h2 class="text-lg font-semibold">Your forecast</h2>
+
+    {% if forecast_error %}
+      <div class="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        {{ forecast_error }}
+      </div>
+    {% endif %}
+
+    {% if my_latest %}
+      <div class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        Current: <span class="font-semibold">{{ my_latest.p|pct:0 }}</span>
+        <span class="text-slate-500">({{ my_latest.updated_at|timesince }} ago)</span>
+      </div>
+    {% else %}
+      <div class="mt-3 text-sm text-slate-600">No forecast yet.</div>
+    {% endif %}
+
+    {% if can_forecast %}
+      <form
+        class="mt-4 space-y-3"
+        method="post"
+        hx-post="{% url 'market_forecast' market.id %}"
+        hx-target="#market-dynamic"
+        hx-swap="outerHTML"
+      >
+        {% csrf_token %}
+
+        <div class="flex items-center justify-between text-sm">
+          <label for="pRange" class="font-medium">Probability</label>
+          <div class="text-slate-700">
+            <span id="pLabel">{{ forecast_form.initial.p_pct }}%</span>
+            <span class="text-slate-500">(min {{ market.p_min|pct:0 }}, max {{ market.p_max|pct:0 }})</span>
+          </div>
+        </div>
+
+        <input
+          id="pRange"
+          type="range"
+          name="p_pct"
+          min="{{ forecast_form.fields.p_pct.min_value }}"
+          max="{{ forecast_form.fields.p_pct.max_value }}"
+          value="{{ forecast_form.initial.p_pct }}"
+          class="w-full"
+          oninput="document.getElementById('pNumber').value=this.value; document.getElementById('pLabel').textContent=this.value+'%';"
+        />
+        <input
+          id="pNumber"
+          type="number"
+          min="{{ forecast_form.fields.p_pct.min_value }}"
+          max="{{ forecast_form.fields.p_pct.max_value }}"
+          value="{{ forecast_form.initial.p_pct }}"
+          class="w-24 rounded-md border px-2 py-1 text-sm"
+          oninput="document.getElementById('pRange').value=this.value; document.getElementById('pLabel').textContent=this.value+'%';"
+        />
+
+        <div>
+          <label class="block text-sm font-medium">Rationale (optional)</label>
+          <textarea
+            name="rationale"
+            rows="3"
+            class="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+            placeholder="Optional: reasoning, links, assumptions…"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Submit
+        </button>
+      </form>
+    {% else %}
+      <div class="mt-4 rounded-md border bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        Forecasting is closed for this market.
+      </div>
+    {% endif %}
+  </section>
+</div>

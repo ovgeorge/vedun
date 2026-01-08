@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load league_extras %}
+
+{% block title %}{{ market.title }} · Vedun{% endblock %}
+
+{% block content %}
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <a href="{% url 'markets' %}" class="text-sm text-slate-600 hover:underline">← Markets</a>
+      <h1 class="mt-2 text-2xl font-semibold">{{ market.title }}</h1>
+      <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+        <span class="rounded-full bg-slate-100 px-2 py-0.5">{{ market.effective_status }}</span>
+        <span>Closes: {{ market.close_time|date:"Y-m-d H:i" }}</span>
+        <span>Freeze: {{ market.freeze_time|date:"Y-m-d H:i" }}</span>
+      </div>
+    </div>
+    {% if resolution %}
+      <div class="rounded-xl border bg-white px-4 py-3 text-sm shadow-sm">
+        <div class="text-slate-500">Resolved</div>
+        <div class="mt-1 text-lg font-semibold">
+          {% if resolution.status == "VOID" %}
+            VOID
+          {% elif resolution.outcome %}
+            YES
+          {% else %}
+            NO
+          {% endif %}
+        </div>
+        <div class="mt-1 text-slate-500">{{ resolution.resolved_at|date:"Y-m-d H:i" }}</div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="mt-6">
+    {% include "league/_market_dynamic.html" %}
+  </div>
+
+  {% if is_moderator and not resolution %}
+    <section class="mt-6 rounded-xl border bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-semibold">Moderation</h2>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <form method="post" action="{% url 'market_close' market.id %}">
+          {% csrf_token %}
+          <button type="submit" class="rounded-md border px-3 py-2 text-sm hover:bg-slate-50">
+            Close now
+          </button>
+        </form>
+
+        <form method="post" action="{% url 'market_void' market.id %}">
+          {% csrf_token %}
+          <button type="submit" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 hover:bg-red-100">
+            Void market
+          </button>
+        </form>
+      </div>
+
+      <form method="post" action="{% url 'market_resolve' market.id %}" class="mt-4 grid gap-3 md:grid-cols-2">
+        {% csrf_token %}
+        <div>
+          <label class="block text-sm font-medium">Outcome</label>
+          <select name="outcome" class="mt-1 w-full rounded-md border px-3 py-2 text-sm">
+            <option value="yes">YES</option>
+            <option value="no">NO</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium">Evidence URL (optional)</label>
+          <input name="evidence_url" type="url" class="mt-1 w-full rounded-md border px-3 py-2 text-sm" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium">Notes (optional)</label>
+          <textarea name="notes" rows="3" class="mt-1 w-full rounded-md border px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="md:col-span-2">
+          <button type="submit" class="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800">
+            Resolve and score
+          </button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+
+  <div class="mt-8 grid gap-6 md:grid-cols-2">
+    <section class="rounded-xl border bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-semibold">Resolution criteria</h2>
+      <div class="mt-3 text-sm leading-relaxed text-slate-800">
+        {{ resolution_source_html|safe }}
+      </div>
+      {% if resolution and resolution.evidence_url %}
+        <a
+          href="{{ resolution.evidence_url }}"
+          class="mt-3 inline-block text-sm text-slate-900 underline"
+          target="_blank"
+          rel="noreferrer"
+          >Evidence link</a
+        >
+      {% endif %}
+      {% if resolution and resolution.notes %}
+        <div class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+          {{ resolution.notes }}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="rounded-xl border bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-semibold">Description</h2>
+      <div class="mt-3 text-sm leading-relaxed text-slate-800">
+        {{ description_html|safe }}
+      </div>
+    </section>
+  </div>
+
+  <section class="mt-8 rounded-xl border bg-white p-5 shadow-sm">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold">Consensus history</h2>
+      <div class="text-sm text-slate-500">
+        Snapshots are written on forecast submissions.
+      </div>
+    </div>
+
+    {% if consensus_history %}
+      {{ consensus_history_labels|json_script:"consensusLabels" }}
+      {{ consensus_history_values|json_script:"consensusValues" }}
+      <div class="mt-4">
+        <canvas id="consensusChart" height="80"></canvas>
+      </div>
+      <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+      <script>
+        const labels = JSON.parse(document.getElementById("consensusLabels").textContent);
+        const values = JSON.parse(document.getElementById("consensusValues").textContent);
+        const ctx = document.getElementById("consensusChart");
+        // eslint-disable-next-line no-unused-vars
+        const chart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Consensus",
+                data: values.map((v) => Math.round(v * 1000) / 10),
+                borderColor: "#0f172a",
+                backgroundColor: "rgba(15, 23, 42, 0.1)",
+                fill: true,
+                tension: 0.2,
+              },
+            ],
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { display: false },
+              y: { suggestedMin: 0, suggestedMax: 100, ticks: { callback: (v) => `${v}%` } },
+            },
+          },
+        });
+      </script>
+    {% else %}
+      <div class="mt-3 text-sm text-slate-600">No snapshots yet.</div>
+    {% endif %}
+  </section>
+{% endblock %}
