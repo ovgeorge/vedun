@@ -84,6 +84,24 @@ This log is intentionally more detailed than the git commit messages. It explain
 - Migration: `league/migrations/0001_initial.py`
 - Tests: `league/tests.py`
 
+### Commit `ab48d3b` — Translate UI to Russian
+
+**What**
+- Translated all user-facing pages and messages to **Russian-only** (no language selection).
+- Switched Django’s default locale to Russian and restricted available languages to `ru`.
+- Updated status/type display labels to Russian so the “status pills” read naturally.
+
+**Why**
+- The product is currently intended for Russian-speaking internal users; Russian-only avoids ambiguity and eliminates the need for language switching logic at this stage.
+- Setting the locale at the framework level ensures built-in bits (e.g., `timesince`, admin chrome) use Russian translations consistently.
+
+**Where**
+- Locale defaults: `vedun/settings.py` (`LANGUAGE_CODE="ru"`, `LANGUAGES=[("ru","Русский")]`, `LocaleMiddleware`)
+- Templates (translated text): `templates/base.html`, `templates/registration/login.html`, `league/templates/league/*`
+- User-visible flash messages + form validation text: `league/views.py`, `league/services.py`, `league/forms.py`
+- API error strings (kept consistent with Russian-only deployment): `league/api/views.py`
+- Choice labels migration (non-DB behavior, keeps migration state consistent): `league/migrations/0002_alter_market_status_alter_market_type_and_more.py`
+
 ## How to run locally
 
 1) Install deps: `uv sync`
@@ -99,4 +117,3 @@ Then:
 
 - **Consensus snapshots** are written on forecast submissions; drift-without-new-forecasts can be added later via a scheduled job if desired (see `project.md` §9).
 - **Seasons** are created lazily (monthly) when needed; season rotation/closure can be automated later via a management command or cron.
-
