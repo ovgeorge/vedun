@@ -49,80 +49,89 @@
   <section class="rounded-xl border bg-white p-5 shadow-sm">
     <h2 class="text-lg font-semibold">Ваш прогноз</h2>
 
-    {% if forecast_error %}
-      <div class="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-        {{ forecast_error }}
-      </div>
-    {% endif %}
-
-    {% if my_latest %}
-      <div class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
-        Текущий: <span class="font-semibold">{{ my_latest.p|pct:0 }}</span>
-        <span class="text-slate-500">({{ my_latest.updated_at|timesince }} назад)</span>
-      </div>
-    {% else %}
-      <div class="mt-3 text-sm text-slate-600">Прогноза пока нет.</div>
-    {% endif %}
-
-    {% if can_forecast %}
-      <form
-        class="mt-4 space-y-3"
-        method="post"
-        hx-post="{% url 'market_forecast' market.id %}"
-        hx-target="#market-dynamic"
-        hx-swap="outerHTML"
-      >
-        {% csrf_token %}
-
-        <div class="flex items-center justify-between text-sm">
-          <label for="pRange" class="font-medium">Вероятность</label>
-          <div class="text-slate-700">
-            <span id="pLabel">{{ forecast_form.initial.p_pct }}%</span>
-            <span class="text-slate-500">(мин. {{ market.p_min|pct:0 }}, макс. {{ market.p_max|pct:0 }})</span>
-          </div>
+    {% if user.is_authenticated %}
+      {% if forecast_error %}
+        <div class="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          {{ forecast_error }}
         </div>
+      {% endif %}
 
-        <input
-          id="pRange"
-          type="range"
-          name="p_pct"
-          min="{{ forecast_form.fields.p_pct.min_value }}"
-          max="{{ forecast_form.fields.p_pct.max_value }}"
-          value="{{ forecast_form.initial.p_pct }}"
-          class="w-full"
-          oninput="document.getElementById('pNumber').value=this.value; document.getElementById('pLabel').textContent=this.value+'%';"
-        />
-        <input
-          id="pNumber"
-          type="number"
-          min="{{ forecast_form.fields.p_pct.min_value }}"
-          max="{{ forecast_form.fields.p_pct.max_value }}"
-          value="{{ forecast_form.initial.p_pct }}"
-          class="w-24 rounded-md border px-2 py-1 text-sm"
-          oninput="document.getElementById('pRange').value=this.value; document.getElementById('pLabel').textContent=this.value+'%';"
-        />
-
-        <div>
-          <label class="block text-sm font-medium">Обоснование (необязательно)</label>
-          <textarea
-            name="rationale"
-            rows="3"
-            class="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-            placeholder="Необязательно: аргументы, ссылки, допущения…"
-          ></textarea>
+      {% if my_latest %}
+        <div class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+          Текущий: <span class="font-semibold">{{ my_latest.p|pct:0 }}</span>
+          <span class="text-slate-500">({{ my_latest.updated_at|timesince }} назад)</span>
         </div>
+      {% else %}
+        <div class="mt-3 text-sm text-slate-600">Прогноза пока нет.</div>
+      {% endif %}
 
-        <button
-          type="submit"
-          class="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
+      {% if can_forecast %}
+        <form
+          class="mt-4 space-y-3"
+          method="post"
+          hx-post="{% url 'market_forecast' market.id %}"
+          hx-target="#market-dynamic"
+          hx-swap="outerHTML"
         >
-          Отправить прогноз
-        </button>
-      </form>
+          {% csrf_token %}
+
+          <div class="flex items-center justify-between text-sm">
+            <label for="pRange" class="font-medium">Вероятность</label>
+            <div class="text-slate-700">
+              <span id="pLabel">{{ forecast_form.initial.p_pct }}%</span>
+              <span class="text-slate-500">(мин. {{ market.p_min|pct:0 }}, макс. {{ market.p_max|pct:0 }})</span>
+            </div>
+          </div>
+
+          <input
+            id="pRange"
+            type="range"
+            name="p_pct"
+            min="{{ forecast_form.fields.p_pct.min_value }}"
+            max="{{ forecast_form.fields.p_pct.max_value }}"
+            value="{{ forecast_form.initial.p_pct }}"
+            class="w-full"
+            oninput="document.getElementById('pNumber').value=this.value; document.getElementById('pLabel').textContent=this.value+'%';"
+          />
+          <input
+            id="pNumber"
+            type="number"
+            min="{{ forecast_form.fields.p_pct.min_value }}"
+            max="{{ forecast_form.fields.p_pct.max_value }}"
+            value="{{ forecast_form.initial.p_pct }}"
+            class="w-24 rounded-md border px-2 py-1 text-sm"
+            oninput="document.getElementById('pRange').value=this.value; document.getElementById('pLabel').textContent=this.value+'%';"
+          />
+
+          <div>
+            <label class="block text-sm font-medium">Обоснование (необязательно)</label>
+            <textarea
+              name="rationale"
+              rows="3"
+              class="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+              placeholder="Необязательно: аргументы, ссылки, допущения…"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          >
+            Отправить прогноз
+          </button>
+        </form>
+      {% else %}
+        <div class="mt-4 rounded-md border bg-slate-50 px-3 py-2 text-sm text-slate-700">
+          Приём прогнозов для этого вопроса закрыт.
+        </div>
+      {% endif %}
     {% else %}
-      <div class="mt-4 rounded-md border bg-slate-50 px-3 py-2 text-sm text-slate-700">
-        Приём прогнозов для этого вопроса закрыт.
-      </div>
+      <div class="mt-3 text-sm text-slate-600">Чтобы отправлять прогнозы, войдите в аккаунт.</div>
+      <a
+        href="{% url 'login' %}"
+        class="mt-3 inline-block rounded-md border px-3 py-2 text-sm hover:bg-slate-50"
+        >Войти</a
+      >
     {% endif %}
   </section>
 </div>

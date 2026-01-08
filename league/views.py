@@ -38,7 +38,6 @@ def home(request: HttpRequest) -> HttpResponse:
     return redirect("markets")
 
 
-@login_required
 def market_list(request: HttpRequest) -> HttpResponse:
     tab = request.GET.get("tab", "open")
     now = timezone.now()
@@ -81,7 +80,6 @@ def market_list(request: HttpRequest) -> HttpResponse:
     )
 
 
-@login_required
 def market_detail(request: HttpRequest, market_id) -> HttpResponse:
     market = _visible_market_or_404(request, market_id=market_id)
     now = timezone.now()

@@ -8,6 +8,11 @@ from django.db import models
 from django.utils import timezone
 
 
+def default_close_time():
+    now = timezone.now()
+    return now.replace(hour=23, minute=59, second=0, microsecond=0)
+
+
 class MarketType(models.TextChoices):
     BINARY = "BINARY", "Бинарный"
     CATEGORICAL = "CATEGORICAL", "Категориальный"
@@ -54,7 +59,7 @@ class Market(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     open_time = models.DateTimeField(default=timezone.now)
-    close_time = models.DateTimeField()
+    close_time = models.DateTimeField(default=default_close_time)
     resolve_time = models.DateTimeField(null=True, blank=True)
 
     resolution_source = models.TextField(blank=True)
@@ -68,7 +73,7 @@ class Market(models.Model):
     freeze_delta_hours = models.IntegerField(default=24)
 
     tags = models.ManyToManyField(Tag, blank=True, related_name="markets")
-    is_public = models.BooleanField(default=True)
+    is_public = models.BooleanField(default=False)
     restricted_group = models.ForeignKey(
         Group, on_delete=models.SET_NULL, null=True, blank=True, related_name="restricted_markets"
     )

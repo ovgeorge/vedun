@@ -1,3 +1,6 @@
+from datetime import time
+
+from django import forms
 from django.contrib import admin
 
 from league.models import (
@@ -41,6 +44,18 @@ class MarketConsensusSnapshotInline(admin.TabularInline):
 
 @admin.register(Market)
 class MarketAdmin(admin.ModelAdmin):
+    class MarketAdminForm(forms.ModelForm):
+        class Meta:
+            model = Market
+            fields = "__all__"
+
+        def clean_close_time(self):
+            value = self.cleaned_data.get("close_time")
+            if value and value.time() == time(0, 0):
+                return value.replace(hour=23, minute=59, second=0, microsecond=0)
+            return value
+
+    form = MarketAdminForm
     list_display = ["title", "status", "open_time", "close_time", "created_by"]
     list_filter = ["status", "type", "is_public", "restricted_group", "tags"]
     search_fields = ["title"]

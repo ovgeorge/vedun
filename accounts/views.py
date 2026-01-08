@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from django.contrib import messages
-from django.contrib.auth import login as auth_login
+from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
@@ -66,3 +66,9 @@ def profile(request: HttpRequest) -> HttpResponse:
         messages.success(request, "Профиль обновлён.")
         return redirect("profile")
     return render(request, "accounts/profile.html", {"form": form})
+
+
+@require_http_methods(["GET", "POST"])
+def logout(request: HttpRequest) -> HttpResponse:
+    auth_logout(request)
+    return redirect("login")
