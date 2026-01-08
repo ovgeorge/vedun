@@ -1,0 +1,102 @@
+# Project log — Vedun forecasting league
+
+This log is intentionally more detailed than the git commit messages. It explains *what* was built, *why* choices were made, and where to look in the code.
+
+## 2026-01-08 — Initial implementation
+
+### Commit `3a7ee15` — Scaffold Django project (uv + settings)
+
+**What**
+- Created a new Django project and configured dependency management via **uv**.
+- Added baseline Django settings for a small internal deployment (sqlite, session auth) and enabled DRF/HTMX support.
+
+**Why**
+- The `project.md` spec calls for **Django + sqlite** with a simple server-rendered UI and **DRF** for APIs.
+- Using **uv** (`pyproject.toml` + `uv.lock`) keeps dependency resolution fast, reproducible, and aligned with the repo guidance to prefer libraries and tooling over hand-rolled setups.
+
+**Where**
+- Dependency management: `pyproject.toml`, `uv.lock`
+- Django project entrypoints: `manage.py`, `vedun/settings.py`, `vedun/urls.py`
+- Ignore dev artifacts (venv, caches, sqlite db): `.gitignore`
+
+### Commit `db0f7c0` — Markets UI/API and moderation
+
+**What**
+- Implemented the core app (`league`) with:
+  - The **data model** from `project.md` (Markets, Forecasts, Consensus snapshots, Seasons, Scores, Leaderboard entries).
+  - **Consensus computation** with staleness decay in log-odds space.
+  - **Forecast submission** (HTML + HTMX) and **DRF API** endpoints.
+  - A simple, modern UI with **Django templates + Tailwind CDN** and inline updates via **HTMX**.
+  - Moderator actions (close, resolve, void) and admin registrations for managing data.
+
+**Why**
+- The spec’s two “core requirements” are:
+  1) A staleness-resistant consensus (decays toward a prior without users re-submitting), and
+  2) A top-10 leaderboard based on a proper scoring rule on resolved markets.
+- The implementation leans on mature libraries:
+  - DRF for a clean API layer
+  - django-htmx for low-friction interactive UI patterns
+  - markdown + bleach for safe markdown rendering in descriptions
+
+**Where**
+- Models (schema from `project.md`): `league/models.py`
+  - `Market`, `ForecastRevision`, `ForecastLatest`, `MarketConsensusSnapshot`
+  - `Season`, `Score`, `LeaderboardEntry`
+  - `MarketResolution`, `Tag`
+- Core logic (consensus/scoring/leaderboard):
+  - `league/services.py`
+    - `compute_consensus(...)`: logit/sigmoid aggregation with recency weights and `Neff`
+    - `record_forecast(...)`: writes immutable revision + updates latest + stores a snapshot
+    - `score_market(...)`: freeze snapshot rule (`close_time - freeze_delta_hours`) + log score
+    - `recompute_leaderboard(...)`: materializes leaderboard entries and ranks eligible users
+- Web pages:
+  - Routing: `league/urls.py`, `vedun/urls.py`
+  - Views: `league/views.py`
+  - Templates:
+    - Base/layout + login: `templates/base.html`, `templates/registration/login.html`
+    - Markets list/detail: `league/templates/league/market_list.html`, `league/templates/league/market_detail.html`
+    - HTMX partial for consensus+forecast panel: `league/templates/league/_market_dynamic.html`
+    - Leaderboard / My performance: `league/templates/league/leaderboard.html`, `league/templates/league/my_performance.html`
+- API:
+  - Serializers: `league/api/serializers.py`
+  - Viewsets/actions: `league/api/views.py`
+  - URLs: `league/api/urls.py`
+- Moderation/permissions:
+  - Moderator check + DRF permission: `league/permissions.py` (group name: `Moderators`, staff/superuser also allowed)
+  - Admin UI registrations: `league/admin.py`
+
+**Notable product behaviors implemented**
+- **Consensus** uses time-decayed weights: older forecasts contribute less, and as all weights decay the consensus drifts toward `prior_p` (see `league/services.py:compute_consensus`).
+- **Forecasting UI** is quick and low-friction (slider + optional rationale) and updates the displayed consensus via HTMX without a full page reload (see `league/templates/league/_market_dynamic.html` and `league/views.py:market_forecast`).
+- **Scoring** uses the log score with a clamp via `p_min/p_max`, and uses the **freeze snapshot** rule (see `league/services.py:score_market`).
+- **Leaderboard** is materialized in `LeaderboardEntry` for fast reads, and recomputed on market resolution (see `league/services.py:recompute_leaderboard`).
+
+### Commit `8ab94b6` — Migrations and unit tests
+
+**What**
+- Added the initial migration for the entire schema.
+- Added focused unit tests for consensus, decay behavior, freeze snapshot selection, log-score clamping, and forecast bounds validation.
+
+**Why**
+- The spec includes a concrete testing plan; these tests target the non-trivial parts where regressions are most likely (math + time logic).
+
+**Where**
+- Migration: `league/migrations/0001_initial.py`
+- Tests: `league/tests.py`
+
+## How to run locally
+
+1) Install deps: `uv sync`
+2) Migrate DB: `uv run python manage.py migrate`
+3) Create an admin user: `uv run python manage.py createsuperuser`
+4) Start server: `uv run python manage.py runserver`
+
+Then:
+- Visit `http://127.0.0.1:8000/` (login required)
+- Admin at `http://127.0.0.1:8000/admin/`
+
+## Notes / follow-ups (optional)
+
+- **Consensus snapshots** are written on forecast submissions; drift-without-new-forecasts can be added later via a scheduled job if desired (see `project.md` §9).
+- **Seasons** are created lazily (monthly) when needed; season rotation/closure can be automated later via a management command or cron.
+
